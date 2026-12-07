@@ -1,0 +1,18 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import Section from '../../layouts/Section.astro';
+import { formatDay, isoDay } from '../../data/format';
+
+export async function getStaticPaths() {
+  return (await getCollection('logs')).map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: CollectionEntry<'logs'> };
+const { Content } = await render(entry);
+---
+<Section section="dev-log" title={entry.data.title} detail intro={entry.data.summary}>
+  <article class="log-article prose">
+    <header><time datetime={isoDay(entry.data.date)}>{formatDay(entry.data.date)}</time><span>{entry.data.tag}</span></header>
+    <Content />
+  </article>
+</Section>

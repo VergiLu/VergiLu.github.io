@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from 'astro:content';
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+
+const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
+---
+<Section section="projects" intro="Selected games, software systems and 3D tools.">
+  <div class="project-browser" data-projects>
+    <nav class="project-list" aria-label="Select a project">
+      {projects.map(({ entry }, index) => (
+        <a href={`#${entry.id}`} data-project-link>
+          <span>{String(index + 1).padStart(2, '0')}</span>
+          <span><b>{entry.data.title}</b><small>{entry.data.category}</small></span>
+          <Icon name="arrow" size={18} />
+        </a>
+      ))}
+    </nav>
+    <div class="project-panels">
+      {projects.map(({ entry, Content }) => (
+        <article id={entry.id} data-project-panel class="project-panel">
+          <header>
+            <span>{entry.data.category}</span>
+            <h2>{entry.data.title}</h2>
+            <p>{entry.data.summary}</p>
+          </header>
+          <dl>
+            <div><dt>Role</dt><dd>{entry.data.role}</dd></div>
+            <div><dt>Period</dt><dd>{entry.data.period}</dd></div>
+          </dl>
+          <div class="prose"><Content /></div>
+          <ul class="tags" aria-label="Technologies">{entry.data.tags.map((tag) => <li>{tag}</li>)}</ul>
+          {entry.data.source && <a class="archive-link" href={entry.data.source}>Source repository <Icon name="out" size={16} /></a>}
+        </article>
+      ))}
+    </div>
+  </div>
+</Section>

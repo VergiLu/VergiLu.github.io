@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import portrait from '../assets/portrait-placeholder.webp';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import { navigation, person } from '../data/archive';
+
+const [latest] = (await getCollection('research')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+<Site home>
+  <main id="main" class="archive-main">
+    <div class="archive-shell">
+      <div class="archive-topline">
+        <span><i></i> V/L — PERSONAL ARCHIVE</span>
+        <span>VOL. 01 / 2026</span>
+      </div>
+
+      <div class="archive-stage" data-stage>
+        <svg class="stage-grid" aria-hidden="true" width="100%" height="100%">
+          <defs>
+            <pattern id="archive-grid" width="30" height="30" patternUnits="userSpaceOnUse">
+              <path d="M30 0H0V30" fill="none" stroke="#222322" stroke-opacity=".105" />
+              <circle cx="0" cy="0" r="1.2" fill="#222322" fill-opacity=".18" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#archive-grid)" />
+        </svg>
+
+        <div class="identity" data-enter>
+          <div class="person-index"><span></span> FILE / VL–001</div>
+          <h1>Vergil<br />Lu<span>.</span></h1>
+          <div class="role-label">Research &amp; Development</div>
+          <p>I build interactive software and explore how AI models generate, represent, and evaluate 3D geometry.</p>
+          <a class="archive-link" href="/profile/">View profile <Icon name="arrow" size={17} /></a>
+        </div>
+
+        <figure class="portrait" data-portrait aria-labelledby="portrait-caption">
+          <div class="portrait-field" aria-hidden="true">
+            <div class="portrait-ring"></div>
+            <div class="portrait-slab"></div>
+            <span class="portrait-mark mark-top"><Icon name="cross" size={19} /></span>
+            <span class="portrait-mark mark-bottom"><Icon name="cross" size={19} /></span>
+          </div>
+          <div class="portrait-window">
+            <Image src={portrait} alt="" width={760} priority class="portrait-image" />
+          </div>
+          <figcaption id="portrait-caption"><i></i> PLACEHOLDER PORTRAIT</figcaption>
+        </figure>
+
+        <nav class="archive-menu" aria-label="Archive directory" data-enter>
+          <h2>Archive directory</h2>
+          <ol>
+            {navigation.map((item) => (
+              <li>
+                <a class:list={['module-link', item.key === 'profile' && 'module-featured']} href={`/${item.key}/`}>
+                  <span class="module-icon"><Icon name={item.icon} size={19} /></span>
+                  <span class="module-copy"><b>{item.label}</b><small lang="zh-Hans">{item.zh}</small></span>
+                  <span class="module-index">{item.number}</span>
+                  <span class="module-arrow"><Icon name="out" size={16} /></span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      </div>
+
+      <section class="archive-strip" aria-label="Archive highlights" data-enter>
+        <a class="strip-cell strip-latest" href={latest ? `/research/#${latest.id}` : '/research/'}>
+          <small><i></i> LATEST RECORD / 001</small>
+          <strong>{latest?.data.title ?? 'Research archive'}</strong>
+          {latest && <span>{latest.data.venue}</span>}
+          <Icon name="out" size={22} />
+        </a>
+        <a class="strip-cell strip-affiliation" href="/profile/#education">
+          <small>AFFILIATION</small>
+          <strong>{person.affiliation}</strong>
+          <span>Maynooth International Engineering College</span>
+          <Icon name="out" size={22} />
+        </a>
+        <a class="strip-cell strip-contact" href="/contact/">
+          <small>CONTACT</small>
+          <strong>Get in touch</strong>
+          <span>GitHub / @VergiLu</span>
+          <Icon name="out" size={22} />
+        </a>
+      </section>
+    </div>
+  </main>
+</Site>

@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+import { formatDay, isoDay } from '../data/format';
+
+const entries = (await getCollection('research')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const records = await Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
+---
+<Section section="research" intro="Research in generative models, geometric reconstruction and evaluation.">
+  <div class="research-layout">
+    <aside class="research-sidebar">
+      <h2>Research areas</h2>
+      <ul><li>Generative AI</li><li>Geometric reconstruction</li><li>Model evaluation</li></ul>
+    </aside>
+    <section class="research-results" aria-label="Research records">
+      {records.map(({ entry, Content }, index) => (
+        <details class="record-disclosure" id={entry.id} open={index === 0}>
+          <summary>
+            <div>
+              <div class="record-meta"><span class="record-status">{entry.data.status}</span><time datetime={isoDay(entry.data.date)}>{formatDay(entry.data.date)}</time></div>
+              <h2>{entry.data.title}</h2>
+              <p>{entry.data.venue}</p>
+            </div>
+            <span class="record-toggle"><Icon name="cross" size={20} /></span>
+          </summary>
+          <div class="record-body prose">
+            <p class="lead">{entry.data.summary}</p>
+            <Content />
+            <ul class="tags" aria-label="Research topics">{entry.data.tags.map((tag) => <li>{tag}</li>)}</ul>
+          </div>
+        </details>
+      ))}
+    </section>
+  </div>
+</Section>

@@ -1,0 +1,33 @@
+---
+import Site from './Site.astro';
+import Icon from '../components/Icon.astro';
+import { navigation, type Section } from '../data/archive';
+
+interface Props {
+  section: Section;
+  intro?: string;
+  title?: string;
+  detail?: boolean;
+}
+const { section, intro, title, detail } = Astro.props;
+const current = navigation.find((item) => item.key === section)!;
+---
+<Site title={title ?? current.label} section={section} description={intro}>
+  <main id="main" class="section-main">
+    <div class="section-shell">
+      <div class="section-topline">
+        <a href={detail ? `/${section}/` : '/'}><Icon name="back" size={16} /> {detail ? current.label : 'Archive home'}</a>
+        <span>V/L — VOL. 01 / 2026</span>
+      </div>
+      <header class="section-heading">
+        <div class="section-number" aria-hidden="true">{current.number}</div>
+        <div class="section-heading-copy">
+          <span class="section-kicker"><Icon name={current.icon} size={16} /> {current.label} <span lang="zh-Hans">{current.zh}</span></span>
+          <h1>{title ?? current.label}</h1>
+          {intro && <p>{intro}</p>}
+        </div>
+      </header>
+      <slot />
+    </div>
+  </main>
+</Site>

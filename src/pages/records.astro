@@ -1,0 +1,36 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+import { education, person } from '../data/archive';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<Section section="records" intro="Education and selected project roles.">
+  <div class="records-layout">
+    <div class="timeline">
+      <section>
+        <h2>Education</h2>
+        <ol>
+          {education.map((item) => (
+            <li><span>{item.period}</span><div><h3>{item.name}</h3><p>{item.subject}</p></div></li>
+          ))}
+        </ol>
+      </section>
+      <section>
+        <h2>Project experience</h2>
+        <ol>
+          <li><span>Dec 2025 – Nov 2026</span><div><h3><a href="/research/#brickforma">BrickForma</a></h3><p>Team Lead</p></div></li>
+          {projects.map(({ id, data }) => (
+            <li><span>{data.period}</span><div><h3><a href={`/projects/#${id}`}>{data.title}</a></h3><p>{data.role}</p></div></li>
+          ))}
+        </ol>
+      </section>
+    </div>
+    <aside class="skills-sidebar">
+      <h2>Technical skills</h2>
+      <ul class="tags"><li>C#</li><li>Unity</li><li>Python</li><li>Software architecture</li><li>Blender</li><li>Git</li></ul>
+      {person.cv && <a class="archive-link" href={person.cv}>Download CV <Icon name="out" size={16} /></a>}
+    </aside>
+  </div>
+</Section>

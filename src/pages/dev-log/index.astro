@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import Section from '../../layouts/Section.astro';
+import Icon from '../../components/Icon.astro';
+import { formatDay, isoDay } from '../../data/format';
+
+const entries = (await getCollection('logs')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+---
+<Section section="dev-log" intro="Technical notes on building projects and maintaining this archive.">
+  <ol class="log-list">
+    {entries.map(({ id, data }) => (
+      <li>
+        <a href={`/dev-log/${id}/`}>
+          <time datetime={isoDay(data.date)}>{formatDay(data.date)}</time>
+          <div><span>{data.tag}</span><h2>{data.title}</h2><p>{data.summary}</p></div>
+          <Icon name="arrow" size={22} />
+        </a>
+      </li>
+    ))}
+  </ol>
+</Section>

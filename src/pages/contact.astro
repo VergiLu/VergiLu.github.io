@@ -1,0 +1,15 @@
+---
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+import { person } from '../data/archive';
+---
+<Section section="contact">
+  <div class="contact-layout">
+    <div class="contact-note"><h2>Get in touch</h2><p>For research and development enquiries, you can find me on GitHub.</p></div>
+    <ul class="contact-list">
+      <li><a href={person.github}><Icon name="github" size={26} /><span><strong>GitHub</strong><small>@VergiLu</small></span><Icon name="out" size={22} /></a></li>
+      {person.email && <li><a href={`mailto:${person.email}`}><Icon name="contact" size={26} /><span><strong>Email</strong><small>{person.email}</small></span><Icon name="out" size={22} /></a></li>}
+      {person.academicProfile && <li><a href={person.academicProfile}><Icon name="research" size={26} /><span><strong>Academic profile</strong></span><Icon name="out" size={22} /></a></li>}
+    </ul>
+  </div>
+</Section>

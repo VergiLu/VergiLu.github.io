@@ -1,0 +1,42 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/portrait-placeholder.webp';
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+import { education, interests, person } from '../data/archive';
+---
+<Section section="profile">
+  <div class="profile-layout">
+    <aside class="profile-photo">
+      <div class="profile-image">
+        <Image src={portrait} alt="" width={430} />
+      </div>
+      <dl>
+        <div><dt>Archive name</dt><dd>{person.name}</dd></div>
+        <div><dt>Full name</dt><dd>{person.formalName}</dd></div>
+        <div><dt>Focus</dt><dd>Research &amp; Development</dd></div>
+      </dl>
+    </aside>
+    <div class="profile-content">
+      <section>
+        <h2>About</h2>
+        <p>I’m Vergil Lu, a digital media technology undergraduate in the joint programme of Fuzhou University and Maynooth University. My work spans generative AI, Unity game systems and interactive media.</p>
+      </section>
+      <section id="education">
+        <h2>Education</h2>
+        <ul class="education-list">
+          {education.map((item) => (
+            <li><span>{item.period}</span><div><h3>{item.name}</h3><p>{item.subject}</p></div></li>
+          ))}
+        </ul>
+        <a class="archive-link" href="/records/">View chronology <Icon name="arrow" size={16} /></a>
+      </section>
+      <section>
+        <h2>Research interests</h2>
+        <div class="interest-list">
+          {interests.map((item) => <div><h3>{item.title}</h3><p>{item.text}</p></div>)}
+        </div>
+      </section>
+    </div>
+  </div>
+</Section>

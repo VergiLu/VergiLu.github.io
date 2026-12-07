@@ -1,0 +1,16 @@
+---
+import Section from '../layouts/Section.astro';
+import Icon from '../components/Icon.astro';
+import { recognition } from '../data/archive';
+---
+<Section section="achievements" intro="Selected recognition for work in games and interactive media.">
+  <ol class="honor-list">
+    {recognition.map((item) => (
+      <li>
+        <span class="honor-mark"><Icon name="achievements" size={40} /></span>
+        <div><p>{item.event}</p><h2>{item.title}</h2><span>{item.project}</span></div>
+        <a href="/projects/#floras-garden" class="archive-link">Project <Icon name="out" size={16} /></a>
+      </li>
+    ))}
+  </ol>
+</Section>

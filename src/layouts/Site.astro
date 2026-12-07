@@ -8,7 +8,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
-import { navigation, person, type Section } from '../data/archive';
+import { navigation, type Section } from '../data/archive';
 
 interface Props {
   title?: string;
@@ -24,7 +24,7 @@ const siteTitle = title ? `${title} / Vergil Lu Archive` : 'Vergil Lu — Person
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="en" class:list={[home && 'home-page']}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
@@ -43,40 +43,34 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
       <div class="site-header-inner">
         <a href="/" class="brand" aria-label="V/L Archive home" aria-current={home ? 'page' : undefined}>
           <Logo />
-          <span class="brand-copy"><b>ARCHIVE SYSTEM</b><span>PERSONAL ARCHIVE</span></span>
+          <span class="brand-copy">ARCHIVE SYSTEM</span>
         </a>
-        <div class="header-right">
-          <span class="system-ready"><i></i> SYSTEM ONLINE</span>
-          <button class="sound-control" type="button" data-sound aria-label="Interface sound" aria-pressed="false" hidden>
-            <span data-sound-off><Icon name="mute" size={17} /></span>
-            <span data-sound-on hidden><Icon name="sound" size={17} /></span>
-            <span>SOUND <b data-sound-label>OFF</b></span>
-          </button>
-          {!home && (
-            <details class="header-menu">
-              <summary><Icon name="menu" size={17} /> <span>Menu</span></summary>
-              <nav aria-label="Archive sections">
-                <a href="/"><span>00</span> Home</a>
-                {navigation.map((item) => (
-                  <a href={`/${item.key}/`} aria-current={item.key === section ? 'page' : undefined}>
-                    <span>{item.number}</span> {item.label}
-                  </a>
-                ))}
-              </nav>
-            </details>
-          )}
-        </div>
+        <button class="sound-control" type="button" data-sound aria-label="Interface sound" aria-pressed="false" hidden>
+          <span data-sound-off><Icon name="mute" size={17} /></span>
+          <span data-sound-on hidden><Icon name="sound" size={17} /></span>
+          <span>SOUND <b data-sound-label>OFF</b></span>
+        </button>
       </div>
+      <nav class="archive-menu" aria-label="Archive directory">
+        <ul>
+          {navigation.map((item) => (
+            <li>
+              <a
+                class:list={['module-link', home && item.key === 'profile' && 'module-featured']}
+                href={`/${item.key}/`}
+                aria-current={item.key === section ? (Astro.url.pathname === `/${item.key}/` ? 'page' : 'location') : undefined}
+              >
+                <span class="module-icon"><Icon name={item.icon} size={19} /></span>
+                <span class="module-copy"><b>{item.label}</b><small lang="zh-Hans">{item.zh}</small></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </header>
 
     <slot />
 
-    <footer class="site-footer">
-      <div class="site-footer-inner">
-        <span>© 2026 VERGIL LU</span>
-        <a href={person.github}><Icon name="github" size={15} /> @VERGILU <Icon name="out" size={12} /></a>
-      </div>
-    </footer>
     <script>
       import '../scripts/interface';
     </script>

@@ -56,7 +56,7 @@ function setupSound() {
     playFeedback();
   });
   document.addEventListener('click', (event) => {
-    if (event.isTrusted && event.target instanceof Element && event.target.closest('main a, main summary, .header-menu summary, .header-menu a')) {
+    if (event.isTrusted && event.target instanceof Element && event.target.closest('main a, main summary, .site-header a')) {
       playFeedback();
     }
   });

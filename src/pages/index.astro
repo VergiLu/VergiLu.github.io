@@ -7,6 +7,7 @@ import Icon from '../components/Icon.astro';
 import { person } from '../data/archive';
 
 const [latest] = (await getCollection('research')).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+const [featured] = (await getCollection('projects', ({ data }) => !!data.reel)).sort((a, b) => a.data.order - b.data.order);
 ---
 <Site home>
   <main id="main" class="archive-main">
@@ -48,6 +49,14 @@ const [latest] = (await getCollection('research')).sort((a, b) => b.data.date.ge
           {latest && <span>{latest.data.venue}</span>}
           <Icon name="out" size={22} />
         </a>
+        {featured?.data.reel && (
+          <a class="strip-cell strip-project" href={`/projects/#${featured.id}`}>
+            <small>FEATURED PROJECT</small>
+            <strong>{featured.data.title}</strong>
+            <span>Video / {featured.data.reel.duration} <Icon name="arrow" size={14} /></span>
+            <Image src={featured.data.reel.poster} alt="" width={360} />
+          </a>
+        )}
         <a class="strip-cell strip-affiliation" href="/profile/#education">
           <small>AFFILIATION</small>
           <strong>{person.affiliation}</strong>

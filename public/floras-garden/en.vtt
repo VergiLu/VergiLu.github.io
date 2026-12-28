@@ -1,0 +1,162 @@
+WEBVTT
+
+00:00.200 --> 00:04.550
+I used to wonder where our rubbish goes
+after the rain.
+
+00:04.950 --> 00:06.760
+We stop seeing it.
+
+00:07.020 --> 00:09.380
+But does nature ever forget?
+
+00:09.900 --> 00:12.500
+That question became Flora’s Garden.
+
+00:12.860 --> 00:16.250
+In one corner of the forest,
+a thirsty deer
+
+00:16.350 --> 00:19.680
+stands beside a waterfall
+it can’t drink from.
+
+00:20.200 --> 00:22.630
+To help it, you start small.
+
+00:22.840 --> 00:25.420
+You clear the rubbish from a campsite,
+
+00:25.760 --> 00:29.830
+then trade three crystals with a traveller
+for a flowerpot.
+
+00:30.800 --> 00:33.320
+Open Flora’s bag, and there it is,
+
+00:33.520 --> 00:35.480
+beside her watering can.
+
+00:36.260 --> 00:39.770
+After lunch, what would you do
+with the scraps on the table?
+
+00:40.660 --> 00:42.460
+They could become compost.
+
+00:43.770 --> 00:46.760
+What happens when rain
+washes the soil away?
+
+00:47.100 --> 00:49.750
+I wanted players to think
+about that question
+
+00:49.860 --> 00:52.380
+before they tried to help the deer.
+
+00:54.280 --> 00:56.950
+How do you get to the top of a waterfall?
+
+00:58.020 --> 00:59.630
+You grow a way up.
+
+01:00.370 --> 01:02.790
+Flora bounces from mushroom to mushroom
+
+01:02.800 --> 01:04.920
+and plants a tiny shoot.
+
+01:05.190 --> 01:09.490
+When the sunlight reaches it,
+the water begins to clear.
+
+01:10.170 --> 01:12.040
+That’s where the story ends.
+
+01:12.630 --> 01:15.490
+But I kept wondering
+what would happen the next day.
+
+01:15.830 --> 01:17.730
+So I built a second world,
+
+01:17.790 --> 01:20.420
+where each animal makes its own decisions.
+
+01:20.800 --> 01:23.170
+You can watch the whole herd,
+
+01:23.400 --> 01:27.560
+or follow a single sheep
+and see how thirsty it is.
+
+01:28.260 --> 01:30.150
+A wolf needs water too.
+
+01:30.990 --> 01:34.020
+But to eat, it has to catch something.
+
+01:34.610 --> 01:38.810
+At twenty times normal speed,
+you can watch the balance shift.
+
+01:39.330 --> 01:42.890
+Add a few more sheep,
+and look at the blue line.
+
+01:43.350 --> 01:45.670
+How long will it keep climbing?
+
+01:46.160 --> 01:48.850
+In the genetics lab, I can change
+
+01:48.860 --> 01:52.070
+how often a mutation occurs,
+and how big it is.
+
+01:52.340 --> 01:55.860
+Then I compare a lamb’s speed
+with its parents’.
+
+01:57.810 --> 02:01.920
+In Unity, I wanted to see
+where the animals were heading.
+
+02:05.290 --> 02:07.450
+At twenty times normal speed,
+
+02:07.560 --> 02:10.390
+I found the simulation was falling behind.
+
+02:10.740 --> 02:13.750
+To find food, animals now search
+nearby grid cells
+
+02:13.760 --> 02:16.100
+instead of running a physics query.
+
+02:16.340 --> 02:18.340
+When the simulation falls behind,
+
+02:18.480 --> 02:21.490
+I give it more time to catch up
+in each frame.
+
+02:21.850 --> 02:25.380
+In this test, the final lag dropped
+from nearly twenty seconds
+
+02:25.390 --> 02:28.610
+to just over five hundredths of a second.
+
+02:29.180 --> 02:32.550
+That brings me back to the deer
+by the waterfall.
+
+02:33.010 --> 02:37.490
+If I drop something in a stream
+and it disappears,
+
+02:38.790 --> 02:41.860
+whose drinking water does it reach next?

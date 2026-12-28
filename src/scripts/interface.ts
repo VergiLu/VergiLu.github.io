@@ -115,6 +115,7 @@ function setupProjects() {
     const panel = panels.find((item) => '#' + item.id === hash) ?? first;
     if (panel === active) return panel;
     if (active) {
+      active.querySelector('video')?.pause();
       gsap.killTweensOf(active);
       gsap.set(active, { clearProps: 'opacity,transform' });
     }
@@ -139,7 +140,7 @@ function setupProjects() {
       event.preventDefault();
       if (location.hash !== link.hash) history.pushState(null, '', link.hash);
       const panel = select(link.hash, true);
-      if (matchMedia('(max-width: 590px)').matches) {
+      if (matchMedia('(max-width: 780px)').matches) {
         panel.scrollIntoView({ behavior: motion.matches ? 'smooth' : 'instant', block: 'start' });
       }
     });

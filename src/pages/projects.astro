@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import Section from '../layouts/Section.astro';
 import Icon from '../components/Icon.astro';
+import ProjectReel from '../components/ProjectReel.astro';
 
 const entries = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const projects = await Promise.all(entries.map(async (entry) => ({ entry, ...(await render(entry)) })));
@@ -22,9 +23,15 @@ const projects = await Promise.all(entries.map(async (entry) => ({ entry, ...(aw
         <article id={entry.id} data-project-panel class="project-panel">
           <header>
             <span>{entry.data.category}</span>
-            <h2>{entry.data.title}</h2>
+            <div class="project-title">
+              <h2>{entry.data.title}</h2>
+              {entry.data.demo && (
+                <a class="archive-link" href={entry.data.demo.url}>{entry.data.demo.label} <Icon name="out" size={16} /></a>
+              )}
+            </div>
             <p>{entry.data.summary}</p>
           </header>
+          {entry.data.reel && <ProjectReel title={entry.data.title} reel={entry.data.reel} />}
           <dl>
             <div><dt>Role</dt><dd>{entry.data.role}</dd></div>
             <div><dt>Period</dt><dd>{entry.data.period}</dd></div>

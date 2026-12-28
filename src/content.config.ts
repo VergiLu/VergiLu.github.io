@@ -16,7 +16,7 @@ const research = defineCollection({
 
 const projects = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/projects' }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     title: z.string(),
     category: z.string(),
     summary: z.string(),
@@ -25,6 +25,14 @@ const projects = defineCollection({
     order: z.number().int(),
     tags: z.array(z.string()),
     source: z.url().optional(),
+    demo: z.object({ label: z.string(), url: z.url() }).optional(),
+    reel: z.object({
+      poster: image(),
+      video: z.string(),
+      captions: z.string(),
+      duration: z.string(),
+      chapters: z.array(z.object({ start: z.int().nonnegative(), title: z.string() })).min(1),
+    }).optional(),
   }),
 });
 

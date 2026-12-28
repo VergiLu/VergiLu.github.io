@@ -17,7 +17,8 @@ npm run dev
 
 - `src/data/archive.ts` 管理导航、教育、荣誉与联系信息。公开邮箱、学术主页和简历链接在此配置。
 - `src/content/research/` 保存研究条目和投稿状态。首页链接到日期最新的条目。
-- `src/content/projects/` 保存项目说明，按 `order` 排序。
+- `src/content/projects/` 保存项目说明，按 `order` 排序。首页推荐排序最靠前且设有 `reel` 的项目。
+- 项目可用 `demo` 链接试玩版。视频配置参考 `floras-garden.md`，封面放在 `src/assets/`，视频和 WebVTT 字幕放在 `public/`，章节起点按秒填写。
 - `src/content/logs/` 保存开发日志。每篇 Markdown 自动生成独立链接。
 - `src/assets/portrait-placeholder.webp` 是主页和档案的剪影，可替换为公开个人头像。
 

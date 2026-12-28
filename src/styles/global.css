@@ -568,9 +568,6 @@ svg { display: block; flex: none; }
     to { clip-path: inset(0); opacity: 1; }
   }
 }
-@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  @view-transition { navigation: auto; }
-}
 ::view-transition-old(root) { animation: archive-out .16s both; }
 ::view-transition-new(root) { animation: archive-in .27s cubic-bezier(.2,.7,.25,1) both; }
 @keyframes archive-out { to { opacity: .7; transform: translateX(-10px); } }

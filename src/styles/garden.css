@@ -347,7 +347,6 @@ dialog::backdrop { background: #0b221dcd; backdrop-filter: blur(9px); }
 
 /* Cross-document iris. The flower remains between the outgoing and incoming scenes. */
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  @view-transition { navigation: auto; }
   ::view-transition {
     background: #1a4637 url('/floras-garden/daisy.svg') center / 88px no-repeat;
     animation: bloom 1.32s ease both;

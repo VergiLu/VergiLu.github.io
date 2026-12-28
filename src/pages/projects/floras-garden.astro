@@ -3,6 +3,7 @@ import { getEntry, render } from 'astro:content';
 import '@fontsource-variable/sour-gummy';
 import '../../styles/garden.css';
 import Icon from '../../components/Icon.astro';
+import PageTransition from '../../components/PageTransition.astro';
 import ProjectReel from '../../components/ProjectReel.astro';
 import { recognition, person } from '../../data/archive';
 import forest from '../../assets/garden/river.webp';
@@ -41,6 +42,7 @@ const modes = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <PageTransition />
     <title>{title} · {person.name}</title>
     <meta name="description" content={summary} />
     <meta name="theme-color" content="#194637" />

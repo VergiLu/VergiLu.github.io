@@ -8,6 +8,7 @@ import '@fontsource-variable/inter';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
 import Logo from '../components/Logo.astro';
+import PageTransition from '../components/PageTransition.astro';
 import { navigation, type Section } from '../data/archive';
 
 interface Props {
@@ -28,6 +29,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
+    <PageTransition />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#222322" />
     <meta property="og:title" content={siteTitle} />

@@ -1,0 +1,178 @@
+---
+import { getEntry, render } from 'astro:content';
+import '@fontsource-variable/sour-gummy';
+import '../../styles/garden.css';
+import Icon from '../../components/Icon.astro';
+import ProjectReel from '../../components/ProjectReel.astro';
+import { recognition, person } from '../../data/archive';
+import forest from '../../assets/garden/river.webp';
+import sign from '../../assets/garden/sign.webp';
+import heart from '../../assets/garden/heart.webp';
+import pageOne from '../../assets/garden/story-1.webp';
+import pageTwo from '../../assets/garden/story-2.webp';
+import pageThree from '../../assets/garden/story-3.webp';
+import waterfall from '../../assets/garden/waterfall.webp';
+import herd from '../../assets/garden/herd.webp';
+
+const entry = await getEntry('projects', 'floras-garden');
+if (!entry?.data.reel || !entry.data.demo) throw new Error('Flora’s Garden needs a reel and a demo.');
+const { title, summary, demo, role, period, tags, reel } = entry.data;
+const { Content } = await render(entry);
+const award = recognition.find((item) => item.project === title);
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const pages = [
+  [pageOne, 'Flora holds a crying Earth. Pollution has reached a last patch of green in the forest.'],
+  [pageTwo, 'A glowing letter from the spirit of Gaia asks Flora to restore the garden.'],
+  [pageThree, 'The letter opens a golden portal, leading Flora to a little house in the forest.'],
+] as const;
+const modes = [
+  {
+    name: 'Story adventure', poster: waterfall, clip: 'waterfall', alt: 'Flora restores the waterfall above a thirsty deer.',
+    text: 'A deer stands beside a waterfall it can’t drink from. Turn scraps into compost, grow a path of mushrooms and plant a shoot where the water begins.',
+  },
+  {
+    name: 'Ecosystem simulation', poster: herd, clip: 'herd', alt: 'A sheep looks for water as the herd gathers by the river.',
+    text: 'Follow a sheep to water, then zoom out to see how adding wolves affects the herd. In the genetics lab, change the mutation rate and see if a lamb can outrun its parents.',
+  },
+];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title} · {person.name}</title>
+    <meta name="description" content={summary} />
+    <meta name="theme-color" content="#194637" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={summary} />
+    <meta property="og:image" content={new URL(reel.poster.src, Astro.site)} />
+    <meta property="og:url" content={canonical} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/floras-garden/daisy.svg" />
+    <link rel="preload" as="image" href={forest.src} />
+  </head>
+  <body>
+    <main>
+      <section class="clearing" id="menu" aria-label="Game menu">
+        <img class="river" src={forest.src} alt="" fetchpriority="high" />
+        <div class="sunbeams" aria-hidden="true"></div>
+        <div class="breeze" aria-hidden="true">
+          {Array.from({ length: 28 }, (_, i) => (
+            <i style={`--x:${(i * 37) % 100}%;--y:${(i * 23) % 100}%;--delay:-${i * 1.3}s;--speed:${5 + i % 6}s`}></i>
+          ))}
+        </div>
+        <div class="tools">
+          <a class="pill back" href="/projects/"><Icon name="back" size={19} /> Projects</a>
+          <div class="hearts" aria-hidden="true">{[1, 2, 3].map(() => <img src={heart.src} alt="" />)}</div>
+          <button class="pill motion" hidden type="button" aria-label="Pause animations" title="Pause animations">
+            <svg width="19" height="19" viewBox="0 0 20 20" aria-hidden="true" fill="currentColor">
+              <path class="pause-symbol" d="M4 3h4v14H4zm8 0h4v14h-4z" />
+              <path class="play-symbol" d="M5 2 18 10 5 18Z" />
+            </svg>
+          </button>
+        </div>
+        <div class="menu">
+          <h1><img src={sign.src} width={sign.width} height={sign.height} alt={title} fetchpriority="high" /></h1>
+          <nav class="choices" aria-label="Explore Flora’s Garden">
+            <a class="pill primary" href={reel.video} data-watch>
+              <span class="triangle"></span> Watch gameplay <small>{reel.duration}</small>
+            </a>
+            <a class="pill" href="#journal"><Icon name="records" /> Field journal</a>
+            <a class="pill" href={demo.url} title={demo.label}>Windows demo <Icon name="out" size={19} /></a>
+          </nav>
+        </div>
+        <a class="credit" href="#journal">{person.name} · Unity {role}<Icon name="arrow" size={24} /></a>
+      </section>
+
+      <section id="journal" class="paper" aria-labelledby="story-title">
+        <div class="spread wrap">
+          <div class="copy" data-reveal>
+            <span class="nameplate">Prologue</span>
+            <h2 id="story-title">A letter from Gaia</h2>
+            <p>In a city thick with smoke, a glowing letter finds Flora. The spirit of Gaia needs her help. Beyond a little house in the forest, the water is turning brown.</p>
+            <p>I wanted players to ask where rubbish goes after the rain. That question grew into a story about a deer and a simulation where every animal makes its own decisions.</p>
+            {award && <a class="award" href="/achievements/"><Icon name="achievements" size={27} />
+              <span>{award.title}<small>{award.event}</small></span>
+            </a>}
+          </div>
+          <div class="book-slot" data-reveal>
+            <figure class="book" aria-label="Opening comic">
+              <div class="pages">
+                {pages.map(([art, alt], i) => (
+                  <a class="page" href={art.src} aria-label={`Enlarge comic page ${i + 1}`} hidden={i !== 0}>
+                    <img src={art.src} width={art.width} height={art.height} alt={alt} loading="lazy" />
+                    <span><Icon name="out" size={20} /></span>
+                  </a>
+                ))}
+              </div>
+              <figcaption class="pager" hidden>
+                <button type="button" class="pill" aria-label="Previous page"><Icon name="back" size={21} /></button>
+                <span aria-live="polite" aria-atomic="true">Page <b>1</b> of {pages.length}</span>
+                <button type="button" class="pill" aria-label="Next page"><Icon name="arrow" size={21} /></button>
+              </figcaption>
+            </figure>
+            <noscript>
+              {pages.map(([art], i) => <a href={art.src}>Page {i + 1} </a>)}
+            </noscript>
+          </div>
+        </div>
+      </section>
+
+      <section class="meadow" aria-labelledby="modes-title">
+        <div class="wrap">
+          <h2 id="modes-title" data-reveal>Two ways to play</h2>
+          <div class="modes">
+            {modes.map(({ name, poster, clip, alt, text }, i) => (
+              <article data-reveal>
+                <a class="footage" data-watch href={`${reel.video}#t=${reel.chapters[i].start}`} aria-label={`Watch ${name}`}>
+                  <video muted loop playsinline preload="none" aria-label={alt} poster={poster.src} src={`/floras-garden/${clip}.mp4`}></video>
+                  <span><i class="triangle"></i> Watch chapter</span>
+                </a>
+                <h3>{name}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section class="paper" aria-labelledby="work-title">
+        <div class="spread wrap">
+          <div class="copy" data-reveal>
+            <span class="nameplate">Developer notes</span>
+            <h2 id="work-title">Building the garden</h2>
+            <div class="byline">{role} · {period}</div>
+            <Content />
+            <ul class="tags" aria-label="Technology">{tags.map((tag) => <li>{tag}</li>)}</ul>
+          </div>
+          <figure class="benchmark" data-reveal>
+            <figcaption>Simulation lag at 20×</figcaption>
+            <p>200 animals · One 10-second run per version</p>
+            <div class="measurement">Before <b>19.54 s</b></div>
+            <div class="meter"><i></i></div>
+            <div class="measurement">After <b>0.055 s</b></div>
+            <div class="meter improved"><i></i></div>
+            <p>Bars show the simulated time still waiting to run at the end of each test. The 95th percentile frame time rose from 31.54 to 32.55 ms.</p>
+            <a class="pill primary" data-watch href={`${reel.video}#t=${reel.chapters[2].start}`}><span class="triangle"></span> Watch the breakdown</a>
+          </figure>
+        </div>
+      </section>
+    </main>
+    <footer style={`--forest: url("${forest.src}")`}>
+      <a href="#menu"><img src={sign.src} alt="Back to game menu" loading="lazy" /></a>
+      <p><a class="pill" href={demo.url}>{demo.label} <Icon name="out" size={18} /></a></p>
+      <a class="return" href="/projects/"><Icon name="back" size={18} /> Back to {person.name}’s projects</a>
+    </footer>
+    <dialog class="reader" aria-label="Opening comic">
+      <form method="dialog">
+        <a class="pill original" href={pageOne.src} target="_blank" rel="noopener">Full size <Icon name="out" size={16} /></a>
+        <button class="pill close" aria-label="Close comic"><Icon name="cross" size={22} /></button>
+      </form>
+    </dialog>
+    <ProjectReel title={title} reel={reel} />
+    <script>
+      import '../../scripts/garden';
+    </script>
+  </body>
+</html>

@@ -112,16 +112,18 @@ function setupProjects() {
   projects.dataset.enhanced = '';
 
   function select(hash: string, animate = false) {
+    // Keep old bookmarks working for projects that now have a dedicated page.
+    const detail = links.find((link) => '#' + link.dataset.projectLink === hash && !link.hash);
+    if (detail) location.replace(detail.href);
     const panel = panels.find((item) => '#' + item.id === hash) ?? first;
     if (panel === active) return panel;
     if (active) {
-      active.querySelector('video')?.pause();
       gsap.killTweensOf(active);
       gsap.set(active, { clearProps: 'opacity,transform' });
     }
     panels.forEach((item) => { item.hidden = item !== panel; });
     links.forEach((link) => {
-      if (link.hash === '#' + panel.id) link.setAttribute('aria-current', 'location');
+      if (link.dataset.projectLink === panel.id) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     active = panel;
@@ -135,6 +137,7 @@ function setupProjects() {
   window.addEventListener('hashchange', () => select(location.hash));
   window.addEventListener('popstate', () => select(location.hash));
   for (const link of links) {
+    if (!link.hash) continue;
     link.addEventListener('click', (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();

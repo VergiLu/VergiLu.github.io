@@ -419,8 +419,6 @@ svg { display: block; flex: none; }
   text-transform: uppercase;
 }
 .project-panel header p { max-width: 62ch; margin-top: 12px; color: var(--muted); }
-.project-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; }
-.project-panel .project-title .archive-link { margin-top: 0; }
 .project-panel dl { display: flex; flex-wrap: wrap; gap: 8px 24px; border-block: 1px solid var(--line); padding-block: 10px; }
 .project-panel dd { margin: 3px 0 0; }
 .project-panel .archive-link, .skills-sidebar .archive-link { margin-top: 15px; }
@@ -570,7 +568,9 @@ svg { display: block; flex: none; }
     to { clip-path: inset(0); opacity: 1; }
   }
 }
-@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  @view-transition { navigation: auto; }
+}
 ::view-transition-old(root) { animation: archive-out .16s both; }
 ::view-transition-new(root) { animation: archive-in .27s cubic-bezier(.2,.7,.25,1) both; }
 @keyframes archive-out { to { opacity: .7; transform: translateX(-10px); } }

@@ -23,6 +23,7 @@ const projects = defineCollection({
     period: z.string(),
     role: z.string(),
     order: z.number().int(),
+    page: z.string().optional(),
     tags: z.array(z.string()),
     source: z.url().optional(),
     demo: z.object({ label: z.string(), url: z.url() }).optional(),

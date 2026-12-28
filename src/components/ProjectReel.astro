@@ -1,5 +1,6 @@
 ---
 import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
 
 interface Props {
   title: string;
@@ -9,102 +10,77 @@ const { title, reel } = Astro.props;
 const timecode = (seconds: number) =>
   [Math.floor(seconds / 60), seconds % 60].map((n) => String(n).padStart(2, '0')).join(':');
 ---
-<figure data-reel>
-  <div class="screen">
-    <video controls playsinline preload="none" poster={reel.poster.src} src={reel.video} aria-label={`${title} walkthrough`}>
-      <track kind="captions" src={reel.captions} srclang="en" label="English" />
-      <a href={reel.video}>Watch the {title} walkthrough</a>
-    </video>
-    <button type="button" class="play" aria-label={`Play ${title} walkthrough, ${reel.duration}`} hidden>
-      <span>Play / {reel.duration}</span>
-    </button>
-  </div>
-  <figcaption hidden>
+<dialog class="cinema" aria-label={`${title} walkthrough`}>
+  <form method="dialog">
+    <strong>{title} · {reel.duration}</strong>
+    <button class="pill close" aria-label="Close video"><Icon name="cross" size={22} /></button>
+  </form>
+  <video controls playsinline preload="none" poster={reel.poster.src} src={reel.video} aria-label={`${title} walkthrough`}>
+    <track kind="captions" src={reel.captions} srclang="en" label="English" />
+    <a href={reel.video}>Watch the {title} walkthrough</a>
+  </video>
+  <div class="chapters">
     {reel.chapters.map(({ start, title }) => (
-      <button type="button" data-start={start}>
+      <button type="button" class="pill" data-start={start}>
         <span>{timecode(start)}</span>{title}
       </button>
     ))}
-  </figcaption>
-</figure>
+  </div>
+</dialog>
 
 <script>
-  for (const reel of document.querySelectorAll('[data-reel]')) {
-    const video = reel.querySelector('video')!;
-    const play = reel.querySelector<HTMLButtonElement>('.play')!;
-    const chapters = Array.from(reel.querySelectorAll<HTMLButtonElement>('[data-start]'));
-    video.controls = false;
-    play.hidden = false;
-    reel.querySelector('figcaption')!.hidden = false;
+  const cinema = document.querySelector<HTMLDialogElement>('.cinema')!;
+  const video = cinema.querySelector('video')!;
+  const chapters = Array.from(cinema.querySelectorAll<HTMLButtonElement>('[data-start]'));
 
-    function startPlayback() {
-      video.controls = true;
-      if (document.activeElement === play) video.focus({ preventScroll: true });
-      play.hidden = true;
-      void video.play().catch(() => { /* Native controls remain available. */ });
-    }
+  function watch(start: number) {
+    if (!cinema.open) cinema.showModal();
+    video.currentTime = start;
+    void video.play().catch(() => { /* The player still has native controls. */ });
+  }
 
-    play.addEventListener('click', startPlayback);
-    for (const button of chapters) {
-      button.addEventListener('click', () => {
-        video.currentTime = Number(button.dataset.start);
-        startPlayback();
-      });
-    }
-    video.addEventListener('timeupdate', () => {
-      const current = chapters.findLast((button) => Number(button.dataset.start) <= video.currentTime);
-      for (const button of chapters) {
-        if (button === current) button.setAttribute('aria-current', 'time');
-        else button.removeAttribute('aria-current');
-      }
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-watch]')) {
+    link.addEventListener('click', (event) => {
+      if (!cinema.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      watch(Number(link.hash.slice(3)));
     });
   }
+  for (const button of chapters) {
+    button.addEventListener('click', () => watch(Number(button.dataset.start)));
+  }
+  video.addEventListener('timeupdate', () => {
+    const current = chapters.findLast((button) => Number(button.dataset.start) <= video.currentTime);
+    for (const button of chapters) {
+      if (button === current) button.setAttribute('aria-current', 'time');
+      else button.removeAttribute('aria-current');
+    }
+  });
+  cinema.addEventListener('close', () => video.pause());
 </script>
 
 <style>
-  figure { margin-top: 20px; background: var(--ink); }
-  .screen { position: relative; }
-  video { display: block; width: 100%; aspect-ratio: 16 / 9; }
-  button {
-    background: transparent;
-    border: 0;
-    color: var(--paper);
-    cursor: pointer;
-    text-align: left;
-    padding: 0;
+  .cinema {
+    width: min(94vw, 1080px, max(320px, (100dvh - 168px) * 16 / 9));
+    background: var(--cream);
+    padding: 10px clamp(10px, 1.5vw, 20px) 16px;
   }
-  button:focus-visible, video:focus-visible { outline: 2px solid var(--yellow); outline-offset: -4px; }
-  .play {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: end;
-    padding: clamp(10px, 3%, 24px);
+  form { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 12px; gap: 6px; }
+  strong { font-size: clamp(1.1rem, 2.5vw, 1.55rem); }
+  video { display: block; width: 100%; border-radius: 18px; aspect-ratio: 16 / 9; background: var(--ink); }
+  .chapters { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin-top: 14px; }
+  .chapters button { font-size: clamp(.88rem, 2.2vw, 1.15rem); padding: 9px 2px; flex-wrap: wrap; gap: 4px 10px; }
+  .chapters span { font-size: .8em; font-variant-numeric: tabular-nums; color: #36624a; }
+  .chapters [aria-current] { background: var(--mint); }
+  @media (max-width: 520px) {
+    .chapters button { flex-direction: column; border-radius: 16px; font-size: .8rem; }
   }
-  .play span {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    background: var(--yellow);
-    color: var(--ink);
-    font: 600 .7rem/1.3 var(--mono);
-    letter-spacing: .07em;
-    text-transform: uppercase;
+  @media (max-height: 480px) and (orientation: landscape) {
+    .cinema { padding: 8px; width: 95vw; display: none; }
+    .cinema[open] { display: grid; grid-template-columns: 1fr 155px; grid-template-rows: auto 1fr; gap: 8px; }
+    video { grid-area: 1/1/3/2; max-height: 86dvh; }
+    form { padding: 0; justify-content: end; }
+    strong { display: none; }
+    .chapters { margin: 0; grid-auto-flow: row; align-content: center; padding-bottom: 6px; }
   }
-  .play span::before {
-    content: "";
-    border-block: 6px solid transparent;
-    border-left: 10px solid currentColor;
-  }
-  .play:hover span { background: var(--pale); }
-  figcaption { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
-  figcaption button {
-    padding: 12px clamp(6px, 1.5vw, 20px);
-    font: 600 clamp(1rem, 2vw, 1.25rem)/1.1 var(--display);
-  }
-  figcaption button + button { border-left: 1px solid #5c5e55; }
-  figcaption span { display: block; margin-bottom: 4px; color: var(--yellow); font: .68rem/1.2 var(--mono); }
-  figcaption button:hover { background: #414338; }
-  figcaption button[aria-current] { box-shadow: inset 0 -3px var(--yellow); }
 </style>

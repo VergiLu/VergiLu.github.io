@@ -22,7 +22,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
         <ol>
           <li><span>Dec 2025 – Nov 2026</span><div><h3><a href="/research/#brickforma">BrickForma</a></h3><p>Team Lead</p></div></li>
           {projects.map(({ id, data }) => (
-            <li><span>{data.period}</span><div><h3><a href={`/projects/#${id}`}>{data.title}</a></h3><p>{data.role}</p></div></li>
+            <li><span>{data.period}</span><div><h3><a href={data.page ?? `/projects/#${id}`}>{data.title}</a></h3><p>{data.role}</p></div></li>
           ))}
         </ol>
       </section>

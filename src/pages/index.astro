@@ -50,10 +50,10 @@ const [featured] = (await getCollection('projects', ({ data }) => !!data.reel)).
           <Icon name="out" size={22} />
         </a>
         {featured?.data.reel && (
-          <a class="strip-cell strip-project" href={`/projects/#${featured.id}`}>
+          <a class="strip-cell strip-project" href={featured.data.page ?? `/projects/#${featured.id}`}>
             <small>FEATURED PROJECT</small>
             <strong>{featured.data.title}</strong>
-            <span>Video / {featured.data.reel.duration} <Icon name="arrow" size={14} /></span>
+            <span>Explore project <Icon name="arrow" size={14} /></span>
             <Image src={featured.data.reel.poster} alt="" width={360} />
           </a>
         )}

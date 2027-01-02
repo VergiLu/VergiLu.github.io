@@ -1,0 +1,105 @@
+---
+import before from '../assets/garden/before.webp';
+import after from '../assets/garden/estuary.webp';
+import depth from '../assets/garden/depth.webp';
+import current from '../assets/garden/current.webp';
+import salinity from '../assets/garden/salinity.webp';
+
+interface Props { video: string; start: number }
+const { video, start } = Astro.props;
+const views = [
+  {
+    name: 'Before', shot: before,
+    alt: 'A single river flows past a fenced pen and meets the sea.',
+    note: 'Find the yellow tree. It stands on the right bank, with grass between its roots and the sea.',
+  },
+  {
+    name: 'After', shot: after,
+    alt: 'Water fills the channel to the right of the original river mouth.',
+    note: 'The yellow tree is on an island now. River water and seawater fill the new channel from opposite ends.',
+  },
+  {
+    name: 'Depth', shot: depth,
+    alt: 'The new channel has a dark blue centre and pale edges.',
+    note: 'Water darkens from pale green to deep blue over the first 1.6 m. In calm water, a typical sheep can wade through 38 cm and a wolf through 52 cm.',
+  },
+  {
+    name: 'Current', shot: current,
+    alt: 'White arrows trace the flow. The fast water at the fork is orange.',
+    note: 'Follow the arrows from the fork. Blue marks slow water and orange marks speeds near 2 m/s. Even a shallow crossing can be too fast.',
+  },
+  {
+    name: 'Salinity', shot: salinity,
+    alt: 'Purple seawater reaches inland through the new channel and mixes with turquoise fresh water.',
+    note: 'Purple shows seawater and turquoise shows fresh water. Animals need a reachable bank where the water is at least 2.5 cm deep and at most 9% seawater.',
+  },
+];
+---
+<section id="ecosystem" class="paper" aria-labelledby="river-title">
+  <div class="spread wrap river-spread">
+    <div class="copy" data-reveal>
+      <span class="nameplate">Ecosystem · January 2027</span>
+      <h2 id="river-title">Two ways to the sea</h2>
+      <p>I cut a second river mouth beside the sheep pen. Compare the banks before and after the dig, then switch on the water layers to see where the sea gets in.</p>
+      <p>In the game, <kbd>T</kbd> pauses the world while you shape the land. Confirm the edit to let the water move again. Press <kbd>H</kbd> to cycle through the layers.</p>
+      <a class="pill primary" href={`${video}#t=${start}`} data-watch><i class="triangle"></i> Watch the dig</a>
+    </div>
+    <div class="atlas" role="radiogroup" aria-label="River views, map seed 42" data-reveal>
+      {views.map(({ name, shot, alt, note }, index) => (
+        <Fragment>
+          <input type="radio" name="river-view" id={`view-${index}`} checked={index === 1} aria-describedby={`note-${index}`} />
+          <label class="pill" for={`view-${index}`}>{name}</label>
+          <figure>
+            <img src={shot.src} alt={alt} width={shot.width} height={shot.height} loading="lazy" />
+            <figcaption id={`note-${index}`}>{note}</figcaption>
+          </figure>
+        </Fragment>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  #ecosystem { padding-bottom: 0; }
+  .river-spread { padding-bottom: clamp(56px, 6vw, 88px); border-bottom: 3px dashed #d9cca0; }
+  .copy a { margin-top: 24px; }
+  kbd {
+    display: inline-block; font-size: .86em;
+    font-family: inherit; font-weight: 700; line-height: 1.25;
+    padding: 0 .34em; border: 1.5px solid #668050; border-radius: 7px;
+    background: #e7f2cd; box-shadow: 0 2px #799364;
+  }
+  .atlas {
+    display: grid; position: relative; gap: 18px clamp(4px, .65vw, 10px);
+    grid-template-columns: repeat(5, 1fr); min-width: 0;
+  }
+  input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
+  label {
+    grid-row: 1; padding: .65em 0; min-height: 44px; cursor: pointer;
+    font-size: clamp(.82rem, 1.45vw, 1.05rem);
+  }
+  input:checked + label { background: var(--mint); }
+  input:focus-visible + label { outline: 3px solid #5366be; outline-offset: 3px; }
+  label:hover { background: #ffdf85; transform: translateY(-2px); }
+  figure { grid-area: 2 / 1 / 3 / -1; visibility: hidden; }
+  input:checked + label + figure { visibility: visible; }
+  img {
+    width: 100%; border-radius: clamp(18px, 2.5vw, 32px);
+    border: 6px solid #fffef7; box-shadow: 0 4px 0 #c3ac73, 0 6px 21px #7147201f;
+  }
+  figcaption { margin: 19px 4px 0; color: #3c5543; font-size: .96rem; }
+  @media (min-width: 901px) {
+    .river-spread { grid-template-columns: .78fr 1.32fr; }
+  }
+  @media (max-width: 540px) {
+    label { font-size: clamp(.65rem, 3.28vw, .88rem); border-radius: 16px; }
+    figcaption { font-size: .9rem; }
+    img { border-width: 4px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not(.still)) input:checked + label + figure img {
+      animation: reveal-layer .38s ease-out;
+    }
+    @keyframes reveal-layer { from { opacity: .55; transform: translateY(4px); } }
+  }
+</style>

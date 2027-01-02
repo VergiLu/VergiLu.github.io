@@ -1,0 +1,139 @@
+---
+import samples from '../data/ford.json';
+
+// ReservoirBreach, Tools/TraversalValidation. First 30 simulated seconds, sampled
+// every 0.1 s. Each row gives centre depth (mm), speed (mm/s), and the results
+// of CanTraverse + TryPlan (0 straight, 1 alternative only, 2 neither).
+const peak = samples.reduce((best, [depth], i) => depth > samples[best][0] ? i : best, 0);
+const detour = samples.findIndex(([, , route]) => route === 1);
+const reopened = samples.findIndex(([, , route], i) => i > peak && route === 0);
+const end = samples.length - 1;
+const curve = samples.map(([depth], step) => `${step * 2},${(1600 - depth) / 10}`).join(' ');
+---
+<figure class="trial" data-reveal>
+  <figcaption>Can a sheep still cross?</figcaption>
+  <p>In a separate test, I opened a channel from a reservoir upstream. I left the crossing itself untouched. With the channel closed, a sheep could cross the whole time.</p>
+  <div class="readout">
+    <b id="route" aria-live="polite">No route</b>
+    <span><b id="time">{(peak / 10).toFixed(1)}</b> s</span>
+  </div>
+  <div class="plot">
+    <svg viewBox={`0 0 ${end * 2} 160`} preserveAspectRatio="none" role="img" aria-label="Water depth at the crossing peaks at 1.512 metres after 3.7 seconds and then falls back towards the sheep’s 38 centimetre wading limit.">
+      <polygon fill="#9cdbd5" points={`0,160 ${curve} ${end * 2},160`} />
+      <line x1="0" x2="100%" y1="122" y2="122" stroke="#945437" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke" />
+      <polyline fill="none" stroke="#13736b" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" points={curve} />
+    </svg>
+    <span class="limit">38 cm limit</span>
+    <span class="cursor" style={`left:${peak / end * 100}%;--level:${100 - samples[peak][0] / 16}%`}></span>
+  </div>
+  <input hidden type="range" min="0" max={end} value={peak} step="1" aria-label="Time since the channel opened" />
+  <div class="ticks" aria-hidden="true"><span>0 s</span><span>10 s</span><span>20 s</span><span>30 s</span></div>
+  <div class="measure">
+    <span>Depth <b id="depth">{(samples[peak][0] / 1000).toFixed(3)}</b> m</span>
+    <span>Speed <b id="speed">{(samples[peak][1] / 1000).toFixed(2)}</b> m/s</span>
+  </div>
+  <div class="moments" hidden>
+    <button type="button" class="pill" data-step="0">Start</button>
+    <button type="button" class="pill" data-step={detour}>Detour</button>
+    <button type="button" class="pill" data-step={peak}>Peak</button>
+    <button type="button" class="pill" data-step={reopened}>Reopens</button>
+  </div>
+  <p><span class="hint">Drag through the first 30 seconds. </span>At 3.3 s the current exceeds the sheep’s 1.25 m/s limit, forcing a detour. At 3.7 s all routes close. At 21.7 s the direct crossing opens again.</p>
+</figure>
+
+<script>
+  import samples from '../data/ford.json';
+
+  const trial = document.querySelector<HTMLElement>('.trial')!;
+  const slider = trial.querySelector('input')!;
+  const plot = trial.querySelector<HTMLElement>('.plot')!;
+  const cursor = trial.querySelector<HTMLElement>('.cursor')!;
+  const moments = trial.querySelector<HTMLElement>('.moments')!;
+  const stops = moments.querySelectorAll('button');
+  const routes = ['Direct crossing', 'Detour only', 'No route'];
+
+  function showStep() {
+    const step = slider.valueAsNumber;
+    const [millimetres, velocity, route] = samples[step];
+    const time = (step / 10).toFixed(1);
+    const depth = (millimetres / 1000).toFixed(3);
+    const speed = (velocity / 1000).toFixed(2);
+    if (trial.dataset.route !== String(route)) {
+      trial.querySelector('#route')!.textContent = routes[route];
+      trial.dataset.route = String(route);
+    }
+    trial.querySelector('#time')!.textContent = time;
+    trial.querySelector('#depth')!.textContent = depth;
+    trial.querySelector('#speed')!.textContent = speed;
+    cursor.style.left = step / (samples.length - 1) * 100 + '%';
+    cursor.style.setProperty('--level', 100 - millimetres / 16 + '%');
+    slider.setAttribute('aria-valuetext', `${time} seconds, ${routes[route]}, ${depth} metres deep, ${speed} metres per second`);
+    stops.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.step === slider.value)));
+  }
+
+  slider.hidden = moments.hidden = false;
+  slider.addEventListener('input', showStep);
+  function scrub(event: PointerEvent) {
+    const bounds = plot.getBoundingClientRect();
+    slider.valueAsNumber = Math.round((event.clientX - bounds.left) / bounds.width * (samples.length - 1));
+    showStep();
+  }
+  plot.addEventListener('pointerdown', (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    plot.setPointerCapture(event.pointerId);
+    scrub(event);
+  });
+  plot.addEventListener('pointermove', (event) => {
+    if (plot.hasPointerCapture(event.pointerId)) scrub(event);
+  });
+  stops.forEach(button => button.addEventListener('click', () => {
+    slider.value = button.dataset.step!;
+    showStep();
+  }));
+  showStep();
+</script>
+
+<style>
+  .trial {
+    padding: clamp(24px, 3.3vw, 44px); background: var(--cream);
+    border-radius: 58px 40px 60px 38px / 48px 65px 43px 67px;
+    border: 2px solid #d7ba83; box-shadow: 0 7px 0 #e9d5aa, inset 0 0 0 6px #fffcf1;
+    font-variant-numeric: tabular-nums; min-width: 0;
+  }
+  figcaption { font-size: clamp(1.43rem, 2.7vw, 1.9rem); font-weight: 730; line-height: 1.1; letter-spacing: -.02em; }
+  p { font-size: .92rem; color: #625942; margin-top: 14px; }
+  .readout, .measure, .ticks { display: flex; align-items: baseline; justify-content: space-between; }
+  .readout { font-size: 1.21rem; margin: 18px 0 12px; }
+  #route { color: #973f23; }
+  [data-route="0"] #route { color: #24643e; }
+  [data-route="1"] #route { color: #7d5400; }
+  .plot {
+    position: relative; border-radius: 14px 14px 0 0; height: clamp(110px, 10vw, 154px);
+    background: repeating-linear-gradient(to bottom,#e4d5ac 0 1px,transparent 1px 25%), #fffdf3;
+    cursor: ew-resize; touch-action: pan-y; user-select: none;
+  }
+  input[hidden] ~ p .hint { display: none; }
+  svg { width: 100%; height: 100%; }
+  .limit {
+    position: absolute; bottom: 23.75%; right: 0; color: #7b4325;
+    padding: 0 5px; border-radius: 7px; background: #fffcf0e6; font-weight: 580; font-size: .77rem;
+  }
+  .cursor { position: absolute; inset-block: 0; width: 2px; background: var(--ink); translate: -50% 0; }
+  .cursor::before {
+    content: ""; position: absolute; top: var(--level); left: 50%; translate: -50% -50%;
+    width: 16px; height: 16px; background: var(--gold); border-radius: 50%; border: 3px solid var(--ink);
+  }
+  input { accent-color: var(--ink); display: block; width: calc(100% + 14px); margin: -5px -7px; height: 38px; cursor: ew-resize; }
+  .ticks { color: #665939; font-size: .76rem; }
+  .measure { flex-wrap: wrap; gap: 2px 8px; margin-top: 9px; font-size: clamp(.83rem, 1.45vw, 1.02rem); }
+  .moments { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0 20px; }
+  .moments button { font-size: .91rem; padding: .5em 0; min-height: 44px; }
+  [aria-pressed="true"] { background: var(--mint); }
+  @media (max-width: 410px) {
+    .trial { padding: 24px 19px; border-radius: 28px; }
+    .measure { font-size: .8rem; }
+    .moments { gap: 7px; }
+    .moments button { font-size: clamp(.71rem, 3.6vw, .81rem); }
+  }
+  @media (max-width: 360px) { .moments { grid-template-columns: repeat(2, 1fr); gap: 10px; } }
+</style>

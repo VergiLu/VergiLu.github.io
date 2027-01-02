@@ -29,34 +29,39 @@ const timecode = (seconds: number) =>
 </dialog>
 
 <script>
-  const cinema = document.querySelector<HTMLDialogElement>('.cinema')!;
-  const video = cinema.querySelector('video')!;
-  const chapters = Array.from(cinema.querySelectorAll<HTMLButtonElement>('[data-start]'));
+  document.querySelectorAll<HTMLDialogElement>('.cinema').forEach(setupReel);
 
-  function watch(start: number) {
-    if (!cinema.open) cinema.showModal();
-    video.currentTime = start;
-    void video.play().catch(() => { /* The player still has native controls. */ });
-  }
+  function setupReel(cinema: HTMLDialogElement) {
+    const videoLinks = document.querySelectorAll<HTMLAnchorElement>('[data-watch]');
+    const video = cinema.querySelector('video')!;
+    const chapters = Array.from(cinema.querySelectorAll<HTMLButtonElement>('[data-start]'));
 
-  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-watch]')) {
-    link.addEventListener('click', (event) => {
-      if (!cinema.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      watch(Number(link.hash.slice(3)));
-    });
-  }
-  for (const button of chapters) {
-    button.addEventListener('click', () => watch(Number(button.dataset.start)));
-  }
-  video.addEventListener('timeupdate', () => {
-    const current = chapters.findLast((button) => Number(button.dataset.start) <= video.currentTime);
-    for (const button of chapters) {
-      if (button === current) button.setAttribute('aria-current', 'time');
-      else button.removeAttribute('aria-current');
+    function watch(start: number) {
+      if (!cinema.open) cinema.showModal();
+      video.currentTime = start;
+      void video.play().catch(() => { /* The player still has native controls. */ });
     }
-  });
-  cinema.addEventListener('close', () => video.pause());
+
+    for (const link of videoLinks) {
+      if (link.href.split('#')[0] !== video.src) continue;
+      link.addEventListener('click', (event) => {
+        if (!cinema.showModal || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        watch(Number(link.hash.slice(3)));
+      });
+    }
+    for (const button of chapters) {
+      button.addEventListener('click', () => watch(Number(button.dataset.start)));
+    }
+    video.addEventListener('timeupdate', () => {
+      const current = chapters.findLast((button) => Number(button.dataset.start) <= video.currentTime);
+      for (const button of chapters) {
+        if (button === current) button.setAttribute('aria-current', 'time');
+        else button.removeAttribute('aria-current');
+      }
+    });
+    cinema.addEventListener('close', () => video.pause());
+  }
 </script>
 
 <style>

@@ -5,6 +5,8 @@ import '../../styles/garden.css';
 import Icon from '../../components/Icon.astro';
 import PageTransition from '../../components/PageTransition.astro';
 import ProjectReel from '../../components/ProjectReel.astro';
+import RiverGuide from '../../components/RiverGuide.astro';
+import CrossingTest from '../../components/CrossingTest.astro';
 import { recognition, person } from '../../data/archive';
 import forest from '../../assets/garden/river.webp';
 import sign from '../../assets/garden/sign.webp';
@@ -13,7 +15,7 @@ import pageOne from '../../assets/garden/story-1.webp';
 import pageTwo from '../../assets/garden/story-2.webp';
 import pageThree from '../../assets/garden/story-3.webp';
 import waterfall from '../../assets/garden/waterfall.webp';
-import herd from '../../assets/garden/herd.webp';
+import valley from '../../assets/garden/watershed.webp';
 
 const entry = await getEntry('projects', 'floras-garden');
 if (!entry?.data.reel || !entry.data.demo) throw new Error('Flora’s Garden needs a reel and a demo.');
@@ -26,14 +28,27 @@ const pages = [
   [pageTwo, 'A glowing letter from the spirit of Gaia asks Flora to restore the garden.'],
   [pageThree, 'The letter opens a golden portal, leading Flora to a little house in the forest.'],
 ] as const;
+const watershed = {
+  poster: valley,
+  video: '/floras-garden/watershed.mp4',
+  captions: '/floras-garden/watershed.en.vtt',
+  duration: '00:36',
+  chapters: [
+    { start: 0, title: 'The valley' },
+    { start: 13, title: 'Dig a channel' },
+    { start: 24, title: 'Water layers' },
+  ],
+};
 const modes = [
   {
     name: 'Story adventure', poster: waterfall, clip: 'waterfall', alt: 'Flora restores the waterfall above a thirsty deer.',
+    film: reel, label: 'Watch adventure',
     text: 'A deer stands beside a waterfall it can’t drink from. Turn scraps into compost, grow a path of mushrooms and plant a shoot where the water begins.',
   },
   {
-    name: 'Ecosystem simulation', poster: herd, clip: 'herd', alt: 'A sheep looks for water as the herd gathers by the river.',
-    text: 'Follow a sheep to water, then zoom out to see how adding wolves affects the herd. In the genetics lab, change the mutation rate and see if a lamb can outrun its parents.',
+    name: 'Ecosystem simulation', poster: valley, clip: 'channel', alt: 'A new channel fills from both the river and the sea.',
+    film: watershed, label: 'Watch ecosystem',
+    text: 'Generate a coastal valley and choose how many sheep, wolves and plants to start with. Dig a channel, build a dam or add a spring. Where will the animals drink now?',
   },
 ];
 ---
@@ -77,11 +92,11 @@ const modes = [
         <div class="menu">
           <h1><img src={sign.src} width={sign.width} height={sign.height} alt={title} fetchpriority="high" /></h1>
           <nav class="choices" aria-label="Explore Flora’s Garden">
-            <a class="pill primary" href={reel.video} data-watch>
-              <span class="triangle"></span> Watch gameplay <small>{reel.duration}</small>
+            <a class="pill primary" href={watershed.video} data-watch>
+              <span class="triangle"></span> Ecosystem film <small>{watershed.duration}</small>
             </a>
-            <a class="pill" href="#journal"><Icon name="records" /> Field journal</a>
-            <a class="pill" href={demo.url} title={demo.label}>Windows demo <Icon name="out" size={19} /></a>
+            <a class="pill" href="#ecosystem"><Icon name="records" /> Explore the river</a>
+            <a class="pill" href={reel.video} data-watch><span class="triangle"></span> 2026 walkthrough <small>{reel.duration}</small></a>
           </nav>
         </div>
         <a class="credit" href="#journal">{person.name} · Unity {role}<Icon name="arrow" size={24} /></a>
@@ -125,11 +140,11 @@ const modes = [
         <div class="wrap">
           <h2 id="modes-title" data-reveal>Two ways to play</h2>
           <div class="modes">
-            {modes.map(({ name, poster, clip, alt, text }, i) => (
+            {modes.map(({ name, poster, clip, alt, text, film, label }) => (
               <article data-reveal>
-                <a class="footage" data-watch href={`${reel.video}#t=${reel.chapters[i].start}`} aria-label={`Watch ${name}`}>
+                <a class="footage" data-watch href={film.video} aria-label={`Watch ${name}`}>
                   <video muted loop playsinline preload="none" aria-label={alt} poster={poster.src} src={`/floras-garden/${clip}.mp4`}></video>
-                  <span><i class="triangle"></i> Watch chapter</span>
+                  <span><i class="triangle"></i> {label}</span>
                 </a>
                 <h3>{name}</h3>
                 <p>{text}</p>
@@ -139,31 +154,26 @@ const modes = [
         </div>
       </section>
 
-      <section class="paper" aria-labelledby="work-title">
+      <RiverGuide video={watershed.video} start={watershed.chapters[1].start} />
+
+      <section class="paper work" aria-labelledby="work-title">
         <div class="spread wrap">
           <div class="copy" data-reveal>
             <span class="nameplate">Developer notes</span>
             <h2 id="work-title">Building the garden</h2>
-            <div class="byline">{role} · {period}</div>
+            <div class="byline">Original build · {period}</div>
             <Content />
             <ul class="tags" aria-label="Technology">{tags.map((tag) => <li>{tag}</li>)}</ul>
+            <a class="pill earlier" data-watch href={`${reel.video}#t=${reel.chapters[2].start}`}><span class="triangle"></span> 2026 performance test</a>
           </div>
-          <figure class="benchmark" data-reveal>
-            <figcaption>Simulation lag at 20×</figcaption>
-            <p>200 animals · One 10-second run per version</p>
-            <div class="measurement">Before <b>19.54 s</b></div>
-            <div class="meter"><i></i></div>
-            <div class="measurement">After <b>0.055 s</b></div>
-            <div class="meter improved"><i></i></div>
-            <p>Bars show the simulated time still waiting to run at the end of each test. The 95th percentile frame time rose from 31.54 to 32.55 ms.</p>
-            <a class="pill primary" data-watch href={`${reel.video}#t=${reel.chapters[2].start}`}><span class="triangle"></span> Watch the breakdown</a>
-          </figure>
+          <CrossingTest />
         </div>
       </section>
     </main>
     <footer style={`--forest: url("${forest.src}")`}>
       <a href="#menu"><img src={sign.src} alt="Back to game menu" loading="lazy" /></a>
       <p><a class="pill" href={demo.url}>{demo.label} <Icon name="out" size={18} /></a></p>
+      <p class="demo-note">This build predates the river editor.</p>
       <a class="return" href="/projects/"><Icon name="back" size={18} /> Back to {person.name}’s projects</a>
     </footer>
     <dialog class="reader" aria-label="Opening comic">
@@ -172,7 +182,8 @@ const modes = [
         <button class="pill close" aria-label="Close comic"><Icon name="cross" size={22} /></button>
       </form>
     </dialog>
-    <ProjectReel title={title} reel={reel} />
+    <ProjectReel title="Two ways to the sea" reel={watershed} />
+    <ProjectReel title={`${title} · 2026`} reel={reel} />
     <script>
       import '../../scripts/garden';
     </script>

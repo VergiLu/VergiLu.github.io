@@ -1,12 +1,12 @@
 ---
 title: Flora’s Garden
 category: Serious game
-summary: Help a thirsty deer by restoring a polluted waterfall, then follow a single animal through a simulated ecosystem.
+summary: Restore a waterfall for a thirsty deer, then dig a new channel to the sea and see where sheep can still cross the river.
 period: Sep 2025 – Mar 2026
 role: Developer
 order: 1
 page: /projects/floras-garden/
-tags: [Unity, 'C#', Yarn Spinner, NavMesh]
+tags: [Unity, 'C#', Yarn Spinner, A*, NavMesh]
 demo:
   label: Windows demo · May 2026
   url: https://github.com/VergiLu/Flora-garden#run
@@ -17,10 +17,10 @@ reel:
   duration: '02:43'
   chapters:
     - { start: 0, title: Adventure }
-    - { start: 75, title: Ecosystem }
+    - { start: 75, title: First habitat }
     - { start: 116, title: Engineering }
 ---
 
-I built the game’s architecture in Unity. ScriptableObjects let designers change items without editing code. I extended Yarn Spinner to put speech bubbles above the characters and loaded the next scene in the background.
+I built the story and simulation in Unity. A deer’s thirst drives the opening quest. In the simulation, the same need sends each animal looking for a bank it can reach.
 
-At 20× speed, the ecosystem fell behind as animals searched for food. I limited each search to nearby grid cells and gave the simulation more time per frame whenever unfinished work piled up.
+Every tenth of a simulated second, I update the water before the animals move. A* searches the terrain over several frames. A NavMesh agent follows the route in short stretches, checking each one again as the river changes.

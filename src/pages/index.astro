@@ -11,6 +11,7 @@ const [featured] = (await getCollection('projects', ({ data }) => !!data.reel)).
 ---
 <Site home>
   <main id="main" class="archive-main">
+    <h1 class="visually-hidden">V/L Personal Archive</h1>
     <div class="archive-shell">
       <div class="archive-stage" data-stage>
         <svg class="stage-grid" aria-hidden="true" width="100%" height="100%">
@@ -23,13 +24,7 @@ const [featured] = (await getCollection('projects', ({ data }) => !!data.reel)).
           <rect width="100%" height="100%" fill="url(#archive-grid)" />
         </svg>
 
-        <div class="identity" data-enter>
-          <h1>Vergil<br />Lu<span>.</span></h1>
-          <div class="role-label">Research &amp; Development</div>
-          <p>I build interactive software and explore how AI models generate, represent, and evaluate 3D geometry.</p>
-        </div>
-
-        <figure class="portrait" data-portrait>
+        <figure class="portrait" data-portrait data-enter>
           <div class="portrait-field" aria-hidden="true">
             <div class="portrait-ring"></div>
             <div class="portrait-slab"></div>

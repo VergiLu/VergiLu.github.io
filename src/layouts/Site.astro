@@ -47,28 +47,28 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
           <Logo />
           <span class="brand-copy">ARCHIVE SYSTEM</span>
         </a>
+        <nav class="archive-menu" aria-label="Archive directory">
+          <ul>
+            {navigation.map((item) => (
+              <li>
+                <a
+                  class:list={['module-link', home && item.key === 'profile' && 'module-featured']}
+                  href={`/${item.key}/`}
+                  aria-current={item.key === section ? (Astro.url.pathname === `/${item.key}/` ? 'page' : 'location') : undefined}
+                >
+                  <span class="module-icon"><Icon name={item.icon} size={19} /></span>
+                  <span class="module-copy"><b>{item.label}</b><small lang="zh-Hans">{item.zh}</small></span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <button class="sound-control" type="button" data-sound aria-label="Interface sound" aria-pressed="false" hidden>
           <span data-sound-off><Icon name="mute" size={17} /></span>
           <span data-sound-on hidden><Icon name="sound" size={17} /></span>
           <span>SOUND <b data-sound-label>OFF</b></span>
         </button>
       </div>
-      <nav class="archive-menu" aria-label="Archive directory">
-        <ul>
-          {navigation.map((item) => (
-            <li>
-              <a
-                class:list={['module-link', home && item.key === 'profile' && 'module-featured']}
-                href={`/${item.key}/`}
-                aria-current={item.key === section ? (Astro.url.pathname === `/${item.key}/` ? 'page' : 'location') : undefined}
-              >
-                <span class="module-icon"><Icon name={item.icon} size={19} /></span>
-                <span class="module-copy"><b>{item.label}</b><small lang="zh-Hans">{item.zh}</small></span>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
     </header>
 
     <slot />
